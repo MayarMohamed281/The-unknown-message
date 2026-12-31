@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="The Unknown Message - an interactive cinematic letter inspired by Itachi and Sasuke Uchiha.">
+    <title>The Unknown Message</title>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%238B1118'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23000'/%3E%3C/svg%3E">
+
+    <!-- Local font (Love Light) - no external requests -->
+    <link rel="preload" as="font" type="font/woff2" href="fonts/LoveLight-400-normal.woff2" crossorigin>
+    <link rel="stylesheet" href="fonts.css?v=7">
+
+    <link rel="preload" as="image" href="photo/INVELOP.png">
+    <link rel="preload" as="image" href="photo/PAPER-cutout.png">
+    <link rel="preload" as="image" href="photo/mirror.png">
+    <link rel="preload" as="image" href="photo/look-closer.png">
+    <link rel="preload" as="image" href="photo/Itachi.png">
+    <link rel="preload" as="image" href="photo/YOUNG%20ITATCHI.png">
+
+    <!-- The ?v= tag busts stale browser caches of the stylesheet/script -->
+    <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+
+    <!-- ============================================================
+         ATMOSPHERE (behind everything)
+         ============================================================ -->
+    <div class="atmosphere" aria-hidden="true">
+        <div class="atmosphere__glow atmosphere__glow--crimson"></div>
+        <div class="atmosphere__glow atmosphere__glow--bronze"></div>
+        <canvas id="embers" class="embers"></canvas>
+        <div class="atmosphere__grain"></div>
+        <div class="atmosphere__vignette"></div>
+    </div>
+
+    <!-- Sound toggle (always reachable) -->
+    <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="Mute sound" title="Sound on - click to mute">
+        <svg class="sound-toggle__on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.2v5.6h3.6L12.8 19V5L7.6 9.2H4z"/>
+            <path d="M15.2 8.6a4.9 4.9 0 0 1 0 6.8M17.7 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="sound-toggle__off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.2v5.6h3.6L12.8 19V5L7.6 9.2H4z"/>
+            <path d="M15.6 9.4l5 5.2M20.6 9.4l-5 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+    </button>
+
+    <main id="stage" class="stage" data-state="BOOT">
+
+        <!-- ============================================================
+             1. INTRO - the two original typed opening lines, with no
+                portrait or image (original background, animation and timing)
+             ============================================================ -->
+        <section id="intro" class="intro" aria-label="Opening">
+            <div class="intro-lines" aria-live="polite">
+                <p class="intro-line" id="introLine1"></p>
+                <p class="intro-line" id="introLine2"></p>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             2. ENVELOPE - the wax seal is the entry point.
+                The clickable button is a transparent round button placed
+                exactly over the seal baked into INVELOP.png.
+             ============================================================ -->
+        <section id="envelopeScene" class="envelope-scene" aria-label="A sealed letter">
+            <div class="envelope-halo" aria-hidden="true"></div>
+
+            <div class="envelope-wrap" id="envelopeWrap">
+                <div class="envelope" id="envelope">
+                    <img class="envelope__img" src="photo/INVELOP.png" alt="An old sealed letter, waiting in the dark" draggable="false">
+                    <span class="envelope__shade" aria-hidden="true"></span>
+                    <span class="seal-burst" id="sealBurst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    <button class="seal-btn" id="sealBtn" type="button" aria-label="Break the wax seal and open the letter"></button>
+                </div>
+                <p class="envelope-hint" id="envelopeHint">Break the seal to open the letter</p>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             3. THE LETTER - original paper, original mirror position,
+                all story text beside the mirror (never on the glass),
+                and the portrait revealed inside the glass.
+             ============================================================ -->
+        <section id="letterScene" class="letter-scene" aria-label="The letter and the mirror">
+            <div class="letter-halo" aria-hidden="true"></div>
+
+            <!-- Animated paper wrapper (fade in -> mirror slides in -> evaporate) -->
+            <div class="paper-stage" id="paperStage">
+                <div class="paper" id="paper">
+                    <img class="paper__texture" src="photo/PAPER-cutout.png" alt="" draggable="false">
+                    <span class="paper__crease" aria-hidden="true"></span>
+                    <div class="paper__content" id="paperContent">
+                        <div class="letter-left">
+                            <div class="mirror-static" id="mirrorStatic">
+                                <span class="mirror-static__glow" aria-hidden="true"></span>
+                                <div class="mirror-static__surface" id="mirrorSurface" aria-hidden="true">
+                                    <img id="mirrorImage" src="photo/Itachi.png" alt="" draggable="false">
+                                </div>
+                                <img class="mirror-static__frame" src="photo/mirror.png" alt="An ornate antique mirror resting on the letter" draggable="false">
+                                <span class="mirror-static__shimmer" aria-hidden="true"></span>
+                            </div>
+                        </div>
+
+                        <div class="letter-right" id="letterRight">
+                            <div class="letter-copy" id="letterCopy">
+                                <p class="typed-text" id="typedText" aria-live="polite"></p>
+                            </div>
+
+                            <div class="look-dock" id="lookDock">
+                                <button class="look-btn" id="lookBtn" type="button" aria-label="Look closer" tabindex="-1">
+                                    <span class="look-btn__glow" aria-hidden="true"></span>
+                                    <img src="photo/look-closer.png" alt="Look closer" draggable="false">
+                                </button>
+                                <p class="look-hint" id="lookHint">Step through the mirror</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             3b. CLOSING LINE - shown centered on the dark page in bold
+                 after everything on the paper, and then the paper itself,
+                 have evaporated. Holds for a few seconds, then resets.
+             ============================================================ -->
+        <section id="finalQuoteScene" class="final-quote-scene" aria-label="Closing message" aria-live="polite">
+            <p class="final-quote-text" id="finalQuoteText"></p>
+        </section>
+
+        <!-- ============================================================
+             4. MEMORY VIEWER - a large, separate player. It is never
+                placed in, over, or behind the mirror, and the letter is
+                hidden while a memory is playing.
+             ============================================================ -->
+        <div class="portal" id="portal" aria-hidden="true">
+            <div class="portal-shade" id="portalShade" aria-hidden="true"></div>
+
+            <div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-label="Memory player">
+                <div class="cinema__stage" id="cinemaStage">
+                    <video id="cinemaVideo" playsinline preload="auto"></video>
+                    <canvas class="cinema__frame" id="cinemaCanvas" aria-hidden="true"></canvas>
+                </div>
+                <div class="cinema__vignette" aria-hidden="true"></div>
+                <div class="cinema__grain" aria-hidden="true"></div>
+
+                <header class="cinema__head" id="cinemaHead">
+                    <h2 class="cinema__title" id="cinemaTitle">Brothers</h2>
+                </header>
+
+                <div class="cinema__loader" id="cinemaLoader" aria-hidden="true">
+                    <span class="spinner"></span>
+                    <em>Entering the memory...</em>
+                </div>
+
+                <button class="cinema__tap" id="cinemaTap" type="button" hidden>
+                    <span class="cinema__tap-ring" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M8.4 5v14l11-7z"/></svg>
+                    </span>
+                    <span>Resume the memory</span>
+                </button>
+
+                <div class="cinema__missing" id="cinemaMissing" hidden>
+                    <p class="cinema__missing-kicker">CLIP NOT FOUND</p>
+                    <p class="cinema__missing-title" id="missingTitle">This memory is missing its film.</p>
+                    <p class="cinema__missing-text">Place the clip at <code id="missingFile">video/1.mp4</code> and reload the page to watch it here.</p>
+                    <button class="ornate-btn" id="missingContinue" type="button">Continue the letter</button>
+                </div>
+
+                <div class="cinema__bar" id="cinemaBar">
+                    <button class="cbtn" id="cinemaPlay" type="button" aria-label="Pause">
+                        <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 5v14l11-7z"/></svg>
+                        <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+                    </button>
+                    <span class="ctime" id="cinemaCur">0:00</span>
+                    <input class="cseek" id="cinemaSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek through the memory">
+                    <span class="ctime" id="cinemaDur">0:00</span>
+                    <button class="cbtn" id="cinemaMute" type="button" aria-label="Mute sound">
+                        <svg class="ico-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6L12.8 19V5L7.6 9.2H4z"/><path d="M15.2 8.6a4.9 4.9 0 0 1 0 6.8M17.7 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        <svg class="ico-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.6L12.8 19V5L7.6 9.2H4z"/><path d="M15.6 9.4l5 5.2M20.6 9.4l-5 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    </button>
+                    <button class="cbtn cbtn--skip" id="skipMemory" type="button" aria-label="Skip this memory">
+                        <span>Skip</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l7 7-7 7M12.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <noscript>
+        <p class="noscript">The Unknown Message needs JavaScript enabled to open the letter.</p>
+    </noscript>
+
+    <script src="script.js?v=9"></script>
+</body>
+</html>
