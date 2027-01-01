@@ -1,0 +1,19 @@
+﻿/* Local Love Light font files (Latin subset) fetched from Google Fonts for
+   offline use. Two family names share the same 400 file:
+   - "Love Light"       : used everywhere, thickened in CSS with a text stroke
+   - "Love Light Plain" : plain un-stroked 400 face for the two intro lines
+                          and the closing sentence on the dark page */
+@font-face {
+    font-family: 'Love Light';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/LoveLight-400-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Love Light Plain';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/LoveLight-400-normal.woff2') format('woff2');
+}
